@@ -793,16 +793,29 @@ p5.Color = class Color {
    * otherwise.
    */
   _getHue() {
+    let hMax; // hue's max for this current sketch
     if (this.mode === constants.HSB) {
       if (!this.hsba) {
         this.hsba = color_conversion._rgbaToHSBA(this._array);
       }
-      return this.hsba[0] * this.maxes[constants.HSB][0];
+      if(this.pInst  && this.pInst._colorMaxes){
+        hMax = this.pInst._colorMaxes[0];
+      }
+      else{
+        hMax = this.maxes[constants.HSB][0]; // if the instance isn't avaliable
+      }
+      return this.hsba[0] * hMax;
     } else {
       if (!this.hsla) {
         this.hsla = color_conversion._rgbaToHSLA(this._array);
       }
-      return this.hsla[0] * this.maxes[constants.HSL][0];
+      if(this.pInst  && this.pInst._colorMaxes){
+        hMax = this.pInst._colorMaxes[0];
+      }
+      else{
+        hMax = this.maxes[constants.HSL][0]; // if the instance isn't avaliable
+      }
+      return this.hsla[0] * hMax;
     }
   }
 
@@ -823,16 +836,33 @@ p5.Color = class Color {
    * to the HSL saturation otherwise.
    */
   _getSaturation() {
+    //every p5.Color object keeps a pointer to the sketch (the p5 object) that created it. that pointer is stored on the color as pInst.
+    //each sketch has its own state (current colorMode, and the per-channel maxima array often stored as something like _colorMaxes = [hMax, sMax, bMax, aMax]).
+    //when you call saturation(c) (or c._getSaturation() internally), the color needs to know which sketch’s settings to use.
+    //using c.pInst guarantees we read the live maxima from the same sketch that made c.
+    let sMax;
     if (this.mode === constants.HSB) {
       if (!this.hsba) {
         this.hsba = color_conversion._rgbaToHSBA(this._array);
       }
-      return this.hsba[1] * this.maxes[constants.HSB][1];
+      if(this.pInst  && this.pInst._colorMaxes){
+        sMax = this.pInst._colorMaxes[1]; // saturation's max for this current sketch
+      }
+      else{
+        sMax = this.maxes[constants.HSB][1]; // if the instance isn't avaliable
+      }
+      return this.hsba[1] * sMax;
     } else {
       if (!this.hsla) {
         this.hsla = color_conversion._rgbaToHSLA(this._array);
       }
-      return this.hsla[1] * this.maxes[constants.HSL][1];
+      if(this.pInst  && this.pInst._colorMaxes){
+        sMax = this.pInst._colorMaxes[1]; // saturation's max for this current sketch
+      }
+      else{
+        sMax = this.maxes[constants.HSB][1]; // if the instance isn't avaliable
+      }
+      return this.hsla[1] * sMax;
     }
   }
   /**
